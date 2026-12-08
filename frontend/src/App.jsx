@@ -1,20 +1,35 @@
 import { useState } from 'react';
+import ClienteForm from './components/ClienteForm.jsx';
+import ClienteList from './components/ClienteList.jsx';
 import SesionForm from './components/SesionForm.jsx';
 import SesionList from './components/SesionList.jsx';
 
 function App() {
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [sesionesRefreshKey, setSesionesRefreshKey] = useState(0);
+  const [clientesRefreshKey, setClientesRefreshKey] = useState(0);
 
-  function handleCreated() {
-    setRefreshKey((prev) => prev + 1);
+  function handleSesionCreated() {
+    setSesionesRefreshKey((prev) => prev + 1);
+  }
+
+  function handleClientesChanged() {
+    setClientesRefreshKey((prev) => prev + 1);
+    setSesionesRefreshKey((prev) => prev + 1);
   }
 
   return (
     <main>
       <h1>PhotoLog</h1>
-      <SesionForm onCreated={handleCreated} />
+      <ClienteForm onCreated={handleClientesChanged} />
       <hr />
-      <SesionList refreshKey={refreshKey} />
+      <ClienteList
+        refreshKey={clientesRefreshKey}
+        onChanged={handleClientesChanged}
+      />
+      <hr />
+      <SesionForm key={clientesRefreshKey} onCreated={handleSesionCreated} />
+      <hr />
+      <SesionList refreshKey={sesionesRefreshKey} />
     </main>
   );
 }
