@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum EstadoSesion {
+  agendado
+  en_edicion
+  listo_entrega
+  entregado
+}
+
+model Cliente {
+  id              String   @id @default(uuid()) @db.Uuid
+  nombre_completo String
+  telefono        String?
+  email           String?
+  preferencias    String?
+  notas           String?
+  fecha_creacion  DateTime @default(now())
+  sesiones        Sesion[]
+
+  @@map("clientes")
+}
+
+model Sesion {
+  id                  String       @id @default(uuid()) @db.Uuid
+  cliente_id          String       @db.Uuid
+  titulo              String
+  tipo_sesion         String
+  fecha_hora          DateTime
+  ubicacion           String?
+  descripcion         String?
+  requerimientos      String?
+  notas               String?
+  estado              EstadoSesion @default(agendado)
+  fecha_creacion      DateTime     @default(now())
+  fecha_actualizacion DateTime     @updatedAt
+
+  cliente Cliente @relation(fields: [cliente_id], references: [id], onDelete: Cascade)
+
+  @@index([cliente_id])
+  @@map("sesiones")
+}
